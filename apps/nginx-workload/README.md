@@ -69,3 +69,7 @@ wait "$nginx_pid"
 
 普通 QEMU 检查验证 HTTP/HTTPS 正文、gzip、rewrite 和 ab；不代表 DASICS
 硬件隔离测试。板测必须使用匹配硬件的 Linux/LibDASICS 与 Sv39/no4lvl。
+
+`install.py` 同时安装 `/usr/bin/nginx-test origin|protected`，供顶层统一串口测试
+调用：检查静态正文和 HTTPS，保护模式执行一分钟 ab。复用 `nginx-workload`
+启动参数，不改变库隔离策略。每次日志保留在板上 `/tmp/nginx-test.*`。

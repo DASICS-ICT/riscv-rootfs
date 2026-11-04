@@ -101,4 +101,7 @@ case "${1:-help}" in
 esac
 ''')
 launcher.chmod(0o755)
+test = root/'usr/bin/nginx-test'
+shutil.copyfile(Path(__file__).with_name('test.sh'), test)
+test.chmod(0o755)
 print('INSTALLED',root)
