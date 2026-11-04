@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/nginx/nginx.git",
+  "upstream_commit": "e06bdbd4a20912c5223d7c6c6e2b3f0d6086c928",
+  "patch": "patches/nginx-mode1.patch",
+  "patch_sha256": "0996fa72db7a1547d5cb2df4a6c1f4fbd0778dd8f01c89158e5ad771fdfc412d",
+  "adaptation_commit": "1eed097edb329a7bb89ab723bca27db0951e88fc",
+  "adapted_tree": "295d99a9894e6872380f99573dcb0c0442d00775",
+  "subsequent_source_changes": false
+}

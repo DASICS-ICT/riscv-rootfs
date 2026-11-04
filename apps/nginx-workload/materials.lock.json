@@ -1,0 +1,9 @@
+{
+  "filename": "nginx-materials-v1.tar.gz",
+  "sha256": "f7a660a073c0dba2d510b323785c8de24d5ba7a0363db840d1ea97a5dd97fb89",
+  "bytes": 27585640,
+  "origin": "Independent NGINX-playground snapshot and approved OpenSSL prefix",
+  "nginx_repository": "https://github.com/nginx/nginx.git",
+  "nginx_import_base": "e06bdbd4a20912c5223d7c6c6e2b3f0d6086c928",
+  "note": "Nginx upstream is the apps/nginx submodule; its adaptation patch is recorded in source.lock.json. Neither is in this archive. Toolchain/glibc remain external, unchanged."
+}

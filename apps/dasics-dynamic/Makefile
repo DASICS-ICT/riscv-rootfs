@@ -1,4 +1,4 @@
-# Called by the candidate top-level userspace build, not the firmware builder.
+# Optional regression workload, built by nginx_build.py --with-dynamic-tests.
 BUILD_DIR ?= $(CURDIR)/build
 CROSS_COMPILE ?= riscv64-unknown-linux-gnu-
 CC := $(CROSS_COMPILE)gcc

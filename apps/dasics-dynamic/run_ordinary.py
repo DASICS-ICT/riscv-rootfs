@@ -9,11 +9,12 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--qemu', required=True)
 parser.add_argument('--sysroot', required=True)
 parser.add_argument('--tests', type=Path, required=True)
+parser.add_argument('--libraries', type=Path, required=True)
 parser.add_argument('--report', type=Path, required=True)
 args = parser.parse_args()
 tests = args.tests.resolve()
 command = [args.qemu, '-L', args.sysroot, '-E',
-           f'LD_LIBRARY_PATH={tests / "lib"}:{tests}', str(tests / 'dasics-dynamic')]
+           f'LD_LIBRARY_PATH={args.libraries.resolve()}:{tests}', str(tests / 'dasics-dynamic')]
 results = []
 for case in ['normal', 'callback', 'trusted-service', 'read', 'write', 'jump', 'syscall', 'fork', 'signal', 'exec']:
     result = subprocess.run(command + [case], capture_output=True, text=True, timeout=20)

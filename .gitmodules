@@ -1,0 +1,3 @@
+[submodule "apps/nginx"]
+	path = apps/nginx
+	url = https://github.com/nginx/nginx.git
