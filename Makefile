@@ -48,3 +48,16 @@ $(APPS_DIR): %:
 clean:
 	-$(foreach app, $(APPS_DIR), $(MAKE) -s -C $(app) clean ;)
 	-rm -f rootfsimg/build/*
+
+# Dynamic mode-1 userspace only; image assembly remains a separate step.
+DASICS_DYNAMIC_BUILD_DIR ?= $(CURDIR)/rootfsimg/build/dasics-dynamic
+LIBDASICS_ROOT ?= $(abspath ../libdasics)
+LIBDASICS_ARCHIVE ?= $(LIBDASICS_ROOT)/build/nginx-mode1/libDASICS.a
+.PHONY: dasics-dynamic-userspace
+dasics-dynamic-userspace:
+	$(MAKE) -C apps/dasics-dynamic \
+		BUILD_DIR="$(DASICS_DYNAMIC_BUILD_DIR)" \
+		CROSS_COMPILE="$(or $(CROSS_COMPILE),riscv64-unknown-linux-gnu-)" \
+		LIBDASICS_ROOT="$(LIBDASICS_ROOT)" \
+		LIBDASICS_ARCHIVE="$(LIBDASICS_ARCHIVE)" \
+		LEGACY_LIB_DIR="$(LEGACY_LIB_DIR)"
