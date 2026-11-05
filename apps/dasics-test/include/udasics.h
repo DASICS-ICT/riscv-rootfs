@@ -22,9 +22,14 @@
 #define CSR_DUMBOUNDHI      0x9e3
 
 /* DASICS Main cfg */
-#define DASICS_SMAINCFG_MASK 0x3ffUL
-#define DASICS_UMAINCFG_MASK 0x3eUL
+#define DASICS_SMAINCFG_MASK 0x3fffUL
+#define DASICS_UMAINCFG_MASK 0xc3eUL
 #define DASICS_MAINCFG_MASK DASICS_SMAINCFG_MASK
+/* Set these bits to close the corresponding AMO/LR/SC or CBO FDI checks. */
+#define DASICS_UCFG_CUCT    0x400UL
+#define DASICS_UCFG_CUAT    0x800UL
+#define DASICS_SCFG_CSCT    0x1000UL
+#define DASICS_SCFG_CSAT    0x2000UL
 #define DASICS_UCFG_CLS     0x8UL
 #define DASICS_UCFG_CUET    0x4UL
 #define DASICS_SCFG_CLS     0x4UL
