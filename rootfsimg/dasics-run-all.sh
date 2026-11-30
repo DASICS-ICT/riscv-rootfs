@@ -25,4 +25,5 @@ else
     echo LINUX_DASICS_RESULT=FAIL
     exit 1
 fi
+/usr/bin/pcredemo-test || exit $?
 echo DASICS_ALL_CLEANUP=PASS

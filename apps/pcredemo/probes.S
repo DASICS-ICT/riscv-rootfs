@@ -1,0 +1,274 @@
+.option push
+.option norelax
+.section .ulibtext.probes,"ax",@progbits
+.balign 8
+.global pc_probe_read,pc_probe_read_site
+.type pc_probe_read,@function
+pc_probe_read:
+pc_probe_read_site:
+    ld a0,0(a0)
+    ret
+.size pc_probe_read,.-pc_probe_read
+.global pc_probe_write,pc_probe_write_site
+.type pc_probe_write,@function
+pc_probe_write:
+    li t0,1
+pc_probe_write_site:
+    sd t0,0(a0)
+    li a0,0
+    ret
+.size pc_probe_write,.-pc_probe_write
+.global pc_probe_jump,pc_probe_jump_site
+.type pc_probe_jump,@function
+pc_probe_jump:
+pc_probe_jump_site:
+    jr a0
+.size pc_probe_jump,.-pc_probe_jump
+.global pc_probe_ecall,pc_probe_ecall_site
+.type pc_probe_ecall,@function
+pc_probe_ecall:
+    li a7,172
+pc_probe_ecall_site:
+    ecall
+    ret
+.size pc_probe_ecall,.-pc_probe_ecall
+.global pc_probe_bad_service
+.type pc_probe_bad_service,@function
+pc_probe_bad_service:
+    li a0,99
+    li a1,0
+    lla t0,pc_maincall
+    jalr ra,t0,0
+    ebreak
+.size pc_probe_bad_service,.-pc_probe_bad_service
+.global pc_probe_bad_stack
+.type pc_probe_bad_stack,@function
+pc_probe_bad_stack:
+    li sp,0
+    ret
+.size pc_probe_bad_stack,.-pc_probe_bad_stack
+.global pc_probe_clobber
+.type pc_probe_clobber,@function
+pc_probe_clobber:
+    li gp,0
+    li tp,0
+    li t0,-1
+    li s0,-1
+    fmv.d.x fs0,t0
+    li s1,-1
+    fmv.d.x fs1,t0
+    li s2,-1
+    fmv.d.x fs2,t0
+    li s3,-1
+    fmv.d.x fs3,t0
+    li s4,-1
+    fmv.d.x fs4,t0
+    li s5,-1
+    fmv.d.x fs5,t0
+    li s6,-1
+    fmv.d.x fs6,t0
+    li s7,-1
+    fmv.d.x fs7,t0
+    li s8,-1
+    fmv.d.x fs8,t0
+    li s9,-1
+    fmv.d.x fs9,t0
+    li s10,-1
+    fmv.d.x fs10,t0
+    li s11,-1
+    fmv.d.x fs11,t0
+    fscsr zero
+    li a0,0
+    ret
+.size pc_probe_clobber,.-pc_probe_clobber
+.section .text
+.balign 8
+.global pc_probe_registers
+.type pc_probe_registers,@function
+pc_probe_registers:
+    addi sp,sp,-320
+    sd ra,0(sp)
+    sd gp,8(sp)
+    sd tp,16(sp)
+    frcsr t0
+    sd t0,24(sp)
+    sd s0,32(sp)
+    fsd fs0,128(sp)
+    sd s1,40(sp)
+    fsd fs1,136(sp)
+    sd s2,48(sp)
+    fsd fs2,144(sp)
+    sd s3,56(sp)
+    fsd fs3,152(sp)
+    sd s4,64(sp)
+    fsd fs4,160(sp)
+    sd s5,72(sp)
+    fsd fs5,168(sp)
+    sd s6,80(sp)
+    fsd fs6,176(sp)
+    sd s7,88(sp)
+    fsd fs7,184(sp)
+    sd s8,96(sp)
+    fsd fs8,192(sp)
+    sd s9,104(sp)
+    fsd fs9,200(sp)
+    sd s10,112(sp)
+    fsd fs10,208(sp)
+    sd s11,120(sp)
+    fsd fs11,216(sp)
+    li s0,288
+    li t0,512
+    fmv.d.x fs0,t0
+    li s1,289
+    li t0,513
+    fmv.d.x fs1,t0
+    li s2,290
+    li t0,514
+    fmv.d.x fs2,t0
+    li s3,291
+    li t0,515
+    fmv.d.x fs3,t0
+    li s4,292
+    li t0,516
+    fmv.d.x fs4,t0
+    li s5,293
+    li t0,517
+    fmv.d.x fs5,t0
+    li s6,294
+    li t0,518
+    fmv.d.x fs6,t0
+    li s7,295
+    li t0,519
+    fmv.d.x fs7,t0
+    li s8,296
+    li t0,520
+    fmv.d.x fs8,t0
+    li s9,297
+    li t0,521
+    fmv.d.x fs9,t0
+    li s10,298
+    li t0,522
+    fmv.d.x fs10,t0
+    li s11,299
+    li t0,523
+    fmv.d.x fs11,t0
+    sd zero,224(sp)
+    sd zero,232(sp)
+    sd zero,240(sp)
+    sd zero,248(sp)
+    sd zero,256(sp)
+    sd zero,264(sp)
+    sd zero,272(sp)
+    sd zero,280(sp)
+    li t0,0x61
+    fscsr t0
+    lla a0,pc_probe_clobber
+    addi a1,sp,224
+    call pc_call
+    bnez a0,.Lregister_fail
+    frcsr t0
+    li t1,0x61
+    bne t0,t1,.Lregister_fail
+    ld t0,8(sp)
+    bne gp,t0,.Lregister_fail
+    ld t0,16(sp)
+    bne tp,t0,.Lregister_fail
+    li t0,288
+    bne s0,t0,.Lregister_fail
+    li t0,512
+    fmv.x.d t1,fs0
+    bne t0,t1,.Lregister_fail
+    li t0,289
+    bne s1,t0,.Lregister_fail
+    li t0,513
+    fmv.x.d t1,fs1
+    bne t0,t1,.Lregister_fail
+    li t0,290
+    bne s2,t0,.Lregister_fail
+    li t0,514
+    fmv.x.d t1,fs2
+    bne t0,t1,.Lregister_fail
+    li t0,291
+    bne s3,t0,.Lregister_fail
+    li t0,515
+    fmv.x.d t1,fs3
+    bne t0,t1,.Lregister_fail
+    li t0,292
+    bne s4,t0,.Lregister_fail
+    li t0,516
+    fmv.x.d t1,fs4
+    bne t0,t1,.Lregister_fail
+    li t0,293
+    bne s5,t0,.Lregister_fail
+    li t0,517
+    fmv.x.d t1,fs5
+    bne t0,t1,.Lregister_fail
+    li t0,294
+    bne s6,t0,.Lregister_fail
+    li t0,518
+    fmv.x.d t1,fs6
+    bne t0,t1,.Lregister_fail
+    li t0,295
+    bne s7,t0,.Lregister_fail
+    li t0,519
+    fmv.x.d t1,fs7
+    bne t0,t1,.Lregister_fail
+    li t0,296
+    bne s8,t0,.Lregister_fail
+    li t0,520
+    fmv.x.d t1,fs8
+    bne t0,t1,.Lregister_fail
+    li t0,297
+    bne s9,t0,.Lregister_fail
+    li t0,521
+    fmv.x.d t1,fs9
+    bne t0,t1,.Lregister_fail
+    li t0,298
+    bne s10,t0,.Lregister_fail
+    li t0,522
+    fmv.x.d t1,fs10
+    bne t0,t1,.Lregister_fail
+    li t0,299
+    bne s11,t0,.Lregister_fail
+    li t0,523
+    fmv.x.d t1,fs11
+    bne t0,t1,.Lregister_fail
+    li a0,0
+    j .Lregister_restore
+.Lregister_fail:
+    li a0,1
+.Lregister_restore:
+    ld s0,32(sp)
+    fld fs0,128(sp)
+    ld s1,40(sp)
+    fld fs1,136(sp)
+    ld s2,48(sp)
+    fld fs2,144(sp)
+    ld s3,56(sp)
+    fld fs3,152(sp)
+    ld s4,64(sp)
+    fld fs4,160(sp)
+    ld s5,72(sp)
+    fld fs5,168(sp)
+    ld s6,80(sp)
+    fld fs6,176(sp)
+    ld s7,88(sp)
+    fld fs7,184(sp)
+    ld s8,96(sp)
+    fld fs8,192(sp)
+    ld s9,104(sp)
+    fld fs9,200(sp)
+    ld s10,112(sp)
+    fld fs10,208(sp)
+    ld s11,120(sp)
+    fld fs11,216(sp)
+    ld t0,24(sp)
+    fscsr t0
+    ld ra,0(sp)
+    ld gp,8(sp)
+    ld tp,16(sp)
+    addi sp,sp,320
+    ret
+.size pc_probe_registers,.-pc_probe_registers
+.option pop
+.section .note.GNU-stack,"",@progbits

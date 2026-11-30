@@ -1,0 +1,86 @@
+#!/bin/sh
+# Run this script normally; only ELF children receive the final -dasics switch.
+PATH=/bin:/sbin:/usr/bin
+export PATH
+seconds=${PCREDEMO_TEST_TIMEOUT:-30}
+case "$seconds" in ''|*[!0-9]*|0) echo 'PCREDEMO_TEST_ERROR invalid timeout'; exit 1;; esac
+[ "$seconds" -le 600 ] || { echo 'PCREDEMO_TEST_ERROR timeout exceeds 600'; exit 1; }
+work=$(mktemp -d /tmp/pcredemo-test.XXXXXX) || exit 1
+trap 'rm -f "$work"/*.log; rmdir "$work"' EXIT
+count=0
+failed=0
+for entry in pcredemo:/bin/pcredemo runtime:/usr/libexec/pcredemo-runtime-check; do
+    name=${entry%%:*} path=${entry#*:}
+    digest=$(sha256sum "$path") || exit 1
+    echo "PCREDEMO_BINARY name=$name sha256=${digest%% *}"
+done
+quote_arg()
+{
+    rest=$1
+    printf "'"
+    while [ -n "$rest" ]; do
+        part=${rest%%"'"*}
+        printf '%s' "$part"
+        [ "$part" != "$rest" ] || break
+        printf '%s' "'\\''"
+        rest=${rest#*"'"}
+    done
+    printf "'"
+}
+run_case()
+{
+    name=$1 expected=$2 marker=$3
+    shift 3
+    count=$((count+1))
+    rc=0
+    # The kernel consumes a final -dasics at execve. Only the target ELF
+    # may receive it; timeout and sh must start without that final argv.
+    command='exec'
+    for arg do command="$command $(quote_arg "$arg")"; done
+    /bin/busybox timeout -s KILL "$((seconds+2))" /bin/busybox timeout -s TERM "$seconds" /bin/sh -c "$command" >"$work/$name.log" 2>&1 || rc=$?
+    cat "$work/$name.log"
+    if [ "$rc" -eq "$expected" ] && grep -F "$marker" "$work/$name.log" >/dev/null; then
+        echo "PCREDEMO_TEST_CASE name=$name status=PASS rc=$rc"
+    else
+        failed=$((failed+1))
+        echo "PCREDEMO_TEST_CASE name=$name status=FAIL rc=$rc expected=$expected"
+    fi
+}
+run_case match 0 '1: bbb' /bin/pcredemo 'a(b+)' abbb -dasics
+run_case named 0 '(1) digits: 123' /bin/pcredemo '(?<digits>[0-9]+)' a123 -dasics
+run_case global 0 'again at offset 4' /bin/pcredemo -g '[0-9]+' a12b345 -dasics
+run_case nomatch 1 'No match' /bin/pcredemo z abc -dasics
+run_case invalid-regex 1 'PCRE compilation failed' /bin/pcredemo '[' abc -dasics
+run_case empty 0 'Match succeeded' /bin/pcredemo '^$' '' -dasics
+run_case optional 0 '<unset>' /bin/pcredemo '(a)?(b)' b -dasics
+run_case lookbehind 0 '1: a' /bin/pcredemo '(?<=(a))b' ab -dasics
+run_case excess-captures 0 '<unavailable>' /bin/pcredemo '(a)(b)(c)(d)(e)(f)(g)(h)(i)(?<last>j)' abcdefghij -dasics
+run_case empty-tail 0 'again at offset 1' /bin/pcredemo -g 'a*' a -dasics
+run_case zero-length 0 'Match succeeded' /bin/pcredemo -g 'a*' b -dasics
+run_case missing 2 'Usage:' /bin/pcredemo -dasics
+subject127=$(awk 'BEGIN { for(i=0;i<127;i++) printf "a" }')
+run_case length127 0 'Match succeeded' /bin/pcredemo '^a+$' "$subject127" -dasics
+run_case length128 2 'exceeds 127 bytes' /bin/pcredemo a "${subject127}a" -dasics
+run_case no-optin 125 'PCREDEMO_RUNTIME_ERROR kind=contract reason=0x0000000000000008' /bin/pcredemo a a
+run_case allocations 0 'rounds=32 live=0 return_state=preserved' /usr/libexec/pcredemo-runtime-check allocations -dasics
+run_case registers 0 'integer=preserved floating=preserved gp_tp=preserved' /usr/libexec/pcredemo-runtime-check registers -dasics
+for entry in read:2 control-read:2 write:3 jump:4 ecall:1 use-after-free:2; do
+    name=${entry%:*} reason=${entry#*:}
+    run_case "$name" 125 "dfreason=0x000000000000000$reason" /usr/libexec/pcredemo-runtime-check "$name" -dasics
+    if ! awk '
+        /^PCREDEMO_EXPECT_FAULT / { expected=$0; sub(/^PCREDEMO_EXPECT_FAULT /,"",expected); ne++ }
+        /^PCREDEMO_DASICS_FAULT / { actual=$0; sub(/^PCREDEMO_DASICS_FAULT /,"",actual); na++ }
+        END { exit !(ne==1 && na==1 && expected==actual && expected ~ /^ucause=0x0000000000000018 /) }
+    ' "$work/$name.log"; then
+        failed=$((failed+1))
+        echo "PCREDEMO_TEST_ORACLE name=$name status=FAIL fault-fields-differ"
+    fi
+done
+run_case invalid-free 125 'PCREDEMO_RUNTIME_ERROR kind=contract reason=0x000000000000000a' /usr/libexec/pcredemo-runtime-check invalid-free -dasics
+for entry in interior-free:a double-free:a bad-service:c bad-stack:2 bad-offset:1d bad-nametable:16; do
+    name=${entry%:*} reason=${entry#*:}
+    reason=$(printf '%016x' "0x$reason")
+    run_case "$name" 125 "PCREDEMO_RUNTIME_ERROR kind=contract reason=0x$reason" /usr/libexec/pcredemo-runtime-check "$name" -dasics
+done
+echo "PCREDEMO_TEST_SUMMARY total=$count failed=$failed"
+[ "$failed" -eq 0 ]

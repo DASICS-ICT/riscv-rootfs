@@ -1,6 +1,6 @@
 $(shell mkdir -p rootfsimg/build)
 
-APPS = hello
+APPS = hello pcredemo
 APPS_DIR = $(addprefix apps/, $(APPS))
 DASICS_LINUX_BUILD_DIR ?= $(CURDIR)/rootfsimg/build/opensbi-linux-dasics
 DASICS_LINUX_CC ?= riscv64-unknown-linux-gnu-gcc
@@ -42,8 +42,11 @@ opensbi-linux-dasics-kernel-modules:
 		$(if $(CROSS_COMPILE),CROSS_COMPILE="$(CROSS_COMPILE)") \
 		$(if $(JOBS),JOBS="$(JOBS)")
 
-$(APPS_DIR): %:
+$(filter-out apps/pcredemo,$(APPS_DIR)): %:
 	-$(MAKE) -s -C $@ install
+
+apps/pcredemo:
+	$(MAKE) -s -C $@ install
 
 clean:
 	-$(foreach app, $(APPS_DIR), $(MAKE) -s -C $(app) clean ;)

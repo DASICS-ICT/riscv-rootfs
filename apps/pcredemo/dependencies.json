@@ -1,0 +1,12 @@
+{
+  "origin": "pcredemo@7fec8da1b596a4f169f88f87add6ed01069067d9",
+  "archives": {
+    "libc.a": "cd864dad9531e7f79fad67ea4f86194972b29cd13ca9319137019e1ba9769d46",
+    "crt1.o": "07275b85e84245af6e814cc410a0262e4b0d6f4b813326f21df262f1da3fd8ae",
+    "u_libc.a": "6c2e0a2edcb0178c5dbfb9f7ef53e03092feb29ece26cc55de49480e4830f70b",
+    "u_libpcre.a": "1afe6944125afe9cf221fc2e26fc9e20d94fea0be8620fccdea317e270b98fc1"
+  },
+  "header": {
+    "include/pcre.h": "74ce25c5c4d2fd0c9619479d8bc2e13bfb8c16d1008f41e27eb9d95a3fe88b6f"
+  }
+}

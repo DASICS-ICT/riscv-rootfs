@@ -1,0 +1,3 @@
+pcre_compile pc_unsafe_compile
+pcre_exec pc_unsafe_exec
+pcre_fullinfo pc_unsafe_fullinfo

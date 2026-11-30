@@ -113,11 +113,11 @@ class EntryPoints(unittest.TestCase):
                 self.assertEqual(result.returncode, 2)
                 self.assertNotIn("GUEST_ARGV", result.stdout)
 
-    def run_all(self, user_status, kernel_status):
+    def run_all(self, user_status, kernel_status, pcredemo_status=0):
         with tempfile.TemporaryDirectory(prefix="dasics-runner-check-") as directory:
             temporary = Path(directory)
             invocations = temporary / "calls"
-            for name, status in (("suite", user_status), ("kernel-runner", kernel_status)):
+            for name, status in (("suite", user_status), ("kernel-runner", kernel_status), ("pcredemo-test", pcredemo_status)):
                 executable = temporary / name
                 executable.write_text(
                     "#!/bin/sh\nprintf '%s\\n' \"" + name + " $*\" >> '" + str(invocations) +
@@ -126,7 +126,7 @@ class EntryPoints(unittest.TestCase):
                 executable.chmod(0o755)
             script = (ROOT / "rootfsimg/dasics-run-all.sh").read_text()
             result = subprocess.run(
-                ["sh", "-c", script.replace("/dasics/", str(temporary) + "/")],
+                ["sh", "-c", script.replace("/dasics/", str(temporary) + "/").replace("/usr/bin/pcredemo-test", str(temporary / "pcredemo-test"))],
                 text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             )
             return result, invocations.read_text().splitlines()
@@ -134,9 +134,15 @@ class EntryPoints(unittest.TestCase):
     def test_automatic_runner_delegates_once(self):
         result, calls = self.run_all(0, 0)
         self.assertEqual(result.returncode, 0)
-        self.assertEqual(calls, ["kernel-runner all --rounds=2", "suite --all"])
+        self.assertEqual(calls, ["kernel-runner all --rounds=2", "suite --all", "pcredemo-test "])
         self.assertIn("DASICS_ALL_CLEANUP=PASS", result.stdout)
         self.assertIn("DASICS_ALL_RESULT=PASS", result.stdout)
+
+    def test_pcredemo_failure_is_not_masked(self):
+        result, calls = self.run_all(0, 0, 9)
+        self.assertEqual(result.returncode, 9)
+        self.assertEqual(calls[-1], "pcredemo-test ")
+        self.assertNotIn("DASICS_ALL_RESULT=PASS", result.stdout)
 
     def test_user_failure_is_not_masked(self):
         result, calls = self.run_all(3, 0)

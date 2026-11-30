@@ -1,0 +1,11 @@
+#!/bin/sh
+PATH=/bin:/sbin:/usr/bin
+export PATH
+mount -t devtmpfs devtmpfs /dev || echo 'PCREDEMO_STARTUP_FAIL stage=devtmpfs'
+mount -t proc proc /proc || echo 'PCREDEMO_STARTUP_FAIL stage=proc'
+mount -t sysfs sysfs /sys || echo 'PCREDEMO_STARTUP_FAIL stage=sysfs'
+mount -t tmpfs tmpfs /tmp || echo 'PCREDEMO_STARTUP_FAIL stage=tmpfs'
+rc=0
+/usr/bin/pcredemo-test || rc=$?
+echo "PCREDEMO_AUTOTEST_EXIT=$rc"
+echo PCREDEMO_UART_SHELL_READY
